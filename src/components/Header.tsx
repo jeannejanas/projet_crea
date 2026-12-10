@@ -43,7 +43,7 @@ export default function Header() {
           className="flex items-center gap-2.5 sm:gap-3 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3D2A5C] rounded-md"
         >
           <img
-            src="/assets/logo_oncorythm_square.png"
+            src="/projet_crea/assets/logo_oncorythm_square.png"
             alt={t.header.logoAlt}
             referrerPolicy="no-referrer"
             className="h-14 md:h-16 w-auto object-contain rounded-full shrink-0"
