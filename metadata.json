@@ -1,0 +1,6 @@
+{
+  "name": "ONCORYTHM",
+  "description": "ONCORYTHM — Dispositif médical de chronothérapie personnalisée en oncologie et interface web d'aide à la décision clinique.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
