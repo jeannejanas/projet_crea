@@ -10,7 +10,7 @@ export default function Footer() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#D3B9FF]/70">
           <div className="flex items-center gap-3">
             <img
-              src="/projet_crea/assets/logo_oncorythm_square.png"
+              src="/assets/logo_oncorythm_square.png"
               alt={t.header.logoAlt}
               referrerPolicy="no-referrer"
               className="h-14 w-auto object-contain rounded-full shrink-0"
