@@ -8,6 +8,9 @@ import {
 } from '../config/contact';
 import Reveal from './Reveal';
 
+// Clé publique Web3Forms (peut être visible dans le code sans risque)
+const WEB3FORMS_ACCESS_KEY = '6c224e5c-2449-4ccf-b554-0ffce68ca3e5';
+
 interface FormState {
   nom: string;
   email: string;
@@ -115,7 +118,7 @@ export default function ContactSection() {
 
     try {
       const controller = new AbortController();
-      const timeoutId = window.setTimeout(() => controller.abort(), 3500);
+      const timeoutId = window.setTimeout(() => controller.abort(), 15000);
 
       const profileLabel =
         t.contact.profileOptions.find((p) => p.value === profil)?.label ||
@@ -123,63 +126,43 @@ export default function ContactSection() {
       const subjectLabel =
         t.contact.subjectOptions.find((s) => s.value === objet)?.label || objet;
 
-      const response = await fetch(
-        `https://formsubmit.co/ajax/${CONTACT_EMAIL}`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({
-            name: nom,
-            email,
-            organization: etablissement,
-            profile: profileLabel,
-            subject: subjectLabel,
-            message,
-            _subject: `[ONCORYTHM] ${subjectLabel} — ${etablissement}`,
-            _honey: form.honeypot,
-          }),
-          signal: controller.signal,
+      // Envoi via Web3Forms : le message arrive sur l'adresse du compte Web3Forms
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
         },
-      );
+        body: JSON.stringify({
+          access_key: WEB3FORMS_ACCESS_KEY,
+          subject: `[ONCORYTHM] ${subjectLabel} — ${etablissement}`,
+          from_name: 'Site ONCORYTHM',
+          replyto: email,
+          Nom: nom,
+          Email: email,
+          Établissement: etablissement,
+          Profil: profileLabel,
+          Objet: subjectLabel,
+          Message: message,
+          botcheck: form.honeypot,
+        }),
+        signal: controller.signal,
+      });
 
       window.clearTimeout(timeoutId);
 
       const result = await response.json().catch(() => null);
-      const isDelivered =
-        response.ok &&
-        result &&
-        (result.success === true || result.success === 'true');
+      const isDelivered = response.ok && result && result.success === true;
 
       if (isDelivered) {
         setDeliveryMode('direct');
         setForm(INITIAL_FORM);
       } else {
-        // Fallback mailto lorsque le service externe ne peut pas acheminer vers l'adresse provisoire
-        const link = document.createElement('a');
-        link.href = generatedMailto;
-        link.style.display = 'none';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        setDeliveryMode('mailto');
-        setForm(INITIAL_FORM);
-      }
-    } catch {
-      try {
-        const link = document.createElement('a');
-        link.href = generatedMailto;
-        link.style.display = 'none';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        setDeliveryMode('mailto');
-        setForm(INITIAL_FORM);
-      } catch {
+        // En cas d'échec : message d'erreur + lien mailto de secours
         setErrorKey('sendFailed');
       }
+    } catch {
+      setErrorKey('sendFailed');
     } finally {
       setIsSubmitting(false);
     }
